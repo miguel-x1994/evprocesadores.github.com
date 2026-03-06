@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evolución de los Microprocesadores</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #020818;
+    --surface: #050f2a;
+    --cyan: #00e5ff;
+    --blue: #1565ff;
+    --teal: #00bcd4;
+    --gold: #ffd700;
+    --text: #c8e0ff;
+    --muted: #5a7a9a;
+    --line: #0d2a4a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated starfield */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 30% 60%, rgba(0,229,255,0.2) 0%, transparent 100%),
+      radial-gradient(1px 1px at 50% 10%, rgba(255,255,255,0.25) 0%, transparent 100%),
+      radial-gradient(1px 1px at 70% 80%, rgba(0,229,255,0.15) 0%, transparent 100%),
+      radial-gradient(1px 1px at 90% 35%, rgba(255,255,255,0.2) 0%, transparent 100%),
+      radial-gradient(1px 1px at 15% 75%, rgba(255,215,0,0.1) 0%, transparent 100%),
+      radial-gradient(1px 1px at 85% 55%, rgba(255,255,255,0.15) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .hero {
+    text-align: center;
+    padding: 70px 20px 40px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-label {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    color: var(--cyan);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    opacity: 0.8;
+  }
+
+  .hero h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(1.8rem, 5vw, 3.2rem);
+    font-weight: 900;
+    line-height: 1.1;
+    background: linear-gradient(135deg, #fff 0%, var(--cyan) 50%, var(--blue) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 16px;
+  }
+
+  .hero p {
+    color: var(--muted);
+    font-size: 1rem;
+    letter-spacing: 0.05em;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+
+  .hero-line {
+    width: 80px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+    margin: 28px auto 0;
+    animation: pulse-line 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse-line {
+    0%, 100% { opacity: 0.4; width: 80px; }
+    50% { opacity: 1; width: 140px; }
+  }
+
+  /* Timeline container */
+  .timeline {
+    position: relative;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+    z-index: 1;
+  }
+
+  /* Central vertical line */
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    transform: translateX(-50%);
+    background: linear-gradient(to bottom,
+      transparent 0%,
+      var(--cyan) 5%,
+      var(--blue) 50%,
+      var(--cyan) 95%,
+      transparent 100%
+    );
+    box-shadow: 0 0 12px var(--cyan);
+  }
+
+  .event {
+    display: flex;
+    align-items: flex-start;
+    gap: 0;
+    margin-bottom: 60px;
+    position: relative;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .event.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Alternating sides */
+  .event:nth-child(odd) {
+    flex-direction: row;
+  }
+  .event:nth-child(even) {
+    flex-direction: row-reverse;
+  }
+
+  .event-content {
+    width: calc(50% - 40px);
+    flex-shrink: 0;
+  }
+
+  .event:nth-child(odd) .event-content {
+    padding-right: 30px;
+    text-align: right;
+  }
+  .event:nth-child(even) .event-content {
+    padding-left: 30px;
+    text-align: left;
+  }
+
+  /* Center dot */
+  .event-dot {
+    position: absolute;
+    left: 50%;
+    top: 20px;
+    transform: translateX(-50%);
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid var(--cyan);
+    box-shadow: 0 0 16px var(--cyan), 0 0 30px rgba(0,229,255,0.3);
+    z-index: 2;
+    transition: all 0.3s ease;
+    cursor: pointer;
+  }
+
+  .event:hover .event-dot {
+    background: var(--cyan);
+    box-shadow: 0 0 24px var(--cyan), 0 0 50px rgba(0,229,255,0.5);
+    transform: translateX(-50%) scale(1.4);
+  }
+
+  /* Card */
+  .card {
+    background: linear-gradient(135deg, rgba(5,15,42,0.95) 0%, rgba(10,25,65,0.9) 100%);
+    border: 1px solid rgba(0,229,255,0.15);
+    border-radius: 12px;
+    padding: 22px 24px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    cursor: default;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0,229,255,0.03) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .card:hover {
+    border-color: rgba(0,229,255,0.4);
+    box-shadow: 0 8px 40px rgba(0,229,255,0.1), 0 0 0 1px rgba(0,229,255,0.1);
+    transform: translateY(-3px);
+  }
+
+  .card:hover::after {
+    opacity: 1;
+  }
+
+  .year-badge {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: var(--bg);
+    background: var(--cyan);
+    padding: 3px 10px;
+    border-radius: 3px;
+    display: inline-block;
+    margin-bottom: 10px;
+  }
+
+  .chip-name {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 12px;
+    line-height: 1.2;
+  }
+
+  .chip-name span {
+    color: var(--cyan);
+  }
+
+  .specs {
+    margin-bottom: 12px;
+  }
+
+  .spec-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    color: var(--text);
+    margin-bottom: 5px;
+    opacity: 0.85;
+  }
+
+  .event:nth-child(odd) .spec-item {
+    justify-content: flex-end;
+    flex-direction: row-reverse;
+  }
+
+  .spec-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--cyan);
+    flex-shrink: 0;
+  }
+
+  .impact-label {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.55rem;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .impact-text {
+    font-size: 0.83rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .chip-img-wrap {
+    width: 100%;
+    height: 130px;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 14px;
+    background: #020c1f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(0,229,255,0.1);
+    position: relative;
+  }
+
+  .chip-img-wrap::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(2,8,24,0.6) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .chip-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    filter: saturate(0.85) contrast(1.1);
+    transition: transform 0.4s ease, filter 0.4s ease;
+  }
+
+  .card:hover .chip-img-wrap img {
+    transform: scale(1.06);
+    filter: saturate(1.1) contrast(1.15);
+  }
+
+  /* Connector horizontal line */
+  .event-connector {
+    position: absolute;
+    top: 28px;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(0,229,255,0.5), transparent);
+    width: calc(50% - 49px);
+  }
+
+  .event:nth-child(odd) .event-connector {
+    right: 50%;
+    margin-right: 9px;
+    background: linear-gradient(90deg, transparent, rgba(0,229,255,0.5));
+  }
+
+  .event:nth-child(even) .event-connector {
+    left: 50%;
+    margin-left: 9px;
+    background: linear-gradient(90deg, rgba(0,229,255,0.5), transparent);
+  }
+
+  /* Spacer on the other side */
+  .event-spacer {
+    width: calc(50% - 40px);
+    flex-shrink: 0;
+  }
+
+  /* Future section */
+  .future-tag {
+    text-align: center;
+    padding: 30px 20px 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .future-tag p {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(1rem, 3vw, 1.5rem);
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    background: linear-gradient(90deg, var(--cyan), var(--gold), var(--cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    background-size: 200% 100%;
+    animation: shimmer 3s linear infinite;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 200% 50%; }
+  }
+
+  .pulse-dots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 16px;
+    padding-bottom: 60px;
+  }
+
+  .pulse-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--cyan);
+    animation: blink 1.4s ease-in-out infinite;
+  }
+  .pulse-dot:nth-child(2) { animation-delay: 0.2s; }
+  .pulse-dot:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes blink {
+    0%, 100% { opacity: 0.2; transform: scale(0.8); }
+    50% { opacity: 1; transform: scale(1.2); }
+  }
+
+  /* Mobile */
+  @media (max-width: 620px) {
+    .timeline::before { left: 20px; }
+
+    .event,
+    .event:nth-child(even) {
+      flex-direction: column;
+      padding-left: 50px;
+    }
+
+    .event-dot { left: 20px; top: 16px; }
+
+    .event-content,
+    .event:nth-child(odd) .event-content,
+    .event:nth-child(even) .event-content {
+      width: 100%;
+      padding: 0;
+      text-align: left;
+    }
+
+    .event:nth-child(odd) .spec-item {
+      justify-content: flex-start;
+      flex-direction: row;
+    }
+
+    .event-connector { display: none; }
+    .event-spacer { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-label">Historia de la Computación</div>
+  <h1>La Evolución de los<br>Microprocesadores</h1>
+  <p>De los 4 bits al silicio unificado — cinco décadas de innovación que cambiaron el mundo</p>
+  <div class="hero-line"></div>
+</div>
+
+<div class="timeline">
+
+  <!-- 1971 -->
+  <div class="event">
+    <div class="event-content">
+      <div class="card">
+        <div class="chip-img-wrap">
+          <!-- Intel 4004 SVG: gold ceramic DIP package -->
+          <svg viewBox="0 0 280 130" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+            <defs>
+              <linearGradient id="gold4004" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#b8860b"/>
+                <stop offset="40%" stop-color="#ffd700"/>
+                <stop offset="70%" stop-color="#daa520"/>
+                <stop offset="100%" stop-color="#8b6914"/>
+              </linearGradient>
+              <linearGradient id="pinGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#d0d0d0"/>
+                <stop offset="100%" stop-color="#707070"/>
+              </linearGradient>
+              <filter id="glow4004">
+                <feGaussianBlur stdDeviation="3" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+            <rect width="280" height="130" fill="#020c1f"/>
+            <!-- Grid pattern bg -->
+            <pattern id="grid4" width="20" height="20" patternUnits="userSpaceOnUse">
+              <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(0,229,255,0.04)" stroke-width="0.5"/>
+            </pattern>
+            <rect width="280" height="130" fill="url(#grid4)"/>
+            <!-- Left pins -->
+            <g fill="url(#pinGrad)">
+              <rect x="28" y="28" width="22" height="6" rx="1"/>
+              <rect x="28" y="42" width="22" height="6" rx="1"/>
+              <rect x="28" y="56" width="22" height="6" rx="1"/>
+              <rect x="28" y="70" width="22" height="6" rx="1"/>
+              <rect x="28" y="84" width="22" height="6" rx="1"/>
+              <rect x="28" y="98" width="22" height="6" rx="1"/>
+            </g>
+            <!-- Right pins -->
+            <g fill="url(#pinGrad)">
+              <rect x="230" y="28" width="22" height="6" rx="1"/>
+              <rect x="230" y="42" width="22" height="6" rx="1"/>
+              <rect x="230" y="56" width="22" height="6" rx="1"/>
+              <rect x="230" y="70" width="22" height="6" rx="1"/>
+              <rect x="230" y="84" width="22" height="6" rx="1"/>
+              <rect x="230" y="98" width="22" height="6" rx="1"/>
+            </g>
+            <!-- Main body -->
+            <rect x="50" y="15" width="180" height="100" rx="5" fill="url(#gold4004)" stroke="#8b6914" stroke-width="1.5"/>
+            <!-- Notch -->
+            <circle cx="140" cy="15" r="8" fill="#020c1f"/>
+            <!-- Inner die area -->
+            <rect x="75" y="30" width="130" height="70" rx="3" fill="#2a1a00" stroke="#ffd700" stroke-width="0.8" opacity="0.8"/>
+            <!-- Die circuit lines -->
+            <g stroke="#ffd700" stroke-width="0.6" opacity="0.5" fill="none">
+              <line x1="85" y1="40" x2="195" y2="40"/><line x1="85" y1="50" x2="195" y2="50"/>
+              <line x1="85" y1="60" x2="195" y2="60"/><line x1="85" y1="70" x2="195" y2="70"/>
+              <line x1="85" y1="80" x2="195" y2="80"/><line x1="85" y1="90" x2="195" y2="90"/>
+              <line x1="100" y1="35" x2="100" y2="95"/><line x1="120" y1="35" x2="120" y2="95"/>
+              <line x1="140" y1="35" x2="140" y2="95"/><line x1="160" y1="35" x2="160" y2="95"/>
+              <line x1="180" y1="35" x2="180" y2="95"/>
+            </g>
+            <!-- Center mark -->
+            <rect x="115" y="50" width="50" height="30" rx="2" fill="rgba(255,215,0,0.15)" stroke="#ffd700" stroke-width="1"/>
+            <!-- Intel text -->
+            <text x="140" y="105" text-anchor="middle" font-family="Arial" font-size="9" font-weight="bold" fill="#ffd700" opacity="0.9">intel 4004</text>
+            <!-- Glow effect on body -->
+            <rect x="50" y="15" width="180" height="100" rx="5" fill="none" stroke="rgba(255,215,0,0.3)" stroke-width="3" filter="url(#glow4004)"/>
+          </svg>
+        </div>
+        <div class="year-badge">1971</div>
+        <div class="chip-name">Intel <span>4004</span></div>
+        <div class="specs">
+          <div class="spec-item"><span class="spec-dot"></span>Arquitectura de 4 bits</div>
+          <div class="spec-item"><span class="spec-dot"></span>Primer microprocesador comercial</div>
+          <div class="spec-item"><span class="spec-dot"></span>740 Hz de velocidad</div>
+        </div>
+        <div class="impact-label">⚡ Impacto</div>
+        <div class="impact-text">Inició la era de los microprocesadores y permitió el desarrollo de las primeras computadoras personales.</div>
+      </div>
+    </div>
+    <div class="event-dot"></div>
+    <div class="event-connector"></div>
+    <div class="event-spacer"></div>
+  </div>
+
+  <!-- 1978 -->
+  <div class="event">
+    <div class="event-spacer"></div>
+    <div class="event-dot"></div>
+    <div class="event-connector"></div>
+    <div class="event-content">
+      <div class="card">
+        <div class="chip-img-wrap">
+          <!-- Intel 8086 SVG: larger ceramic DIP, grey/white -->
+          <svg viewBox="0 0 280 130" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+            <defs>
+              <linearGradient id="grey8086" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#c0c0c0"/>
+                <stop offset="40%" stop-color="#e8e8e8"/>
+                <stop offset="70%" stop-color="#a0a0a0"/>
+                <stop offset="100%" stop-color="#707070"/>
+              </linearGradient>
+              <linearGradient id="pinG86" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#c8c8c8"/><stop offset="100%" stop-color="#606060"/>
+              </linearGradient>
+            </defs>
+            <rect width="280" height="130" fill="#020c1f"/>
+            <pattern id="grid86" width="20" height="20" patternUnits="userSpaceOnUse">
+              <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(0,229,255,0.04)" stroke-width="0.5"/>
+            </pattern>
+            <rect width="280" height="130" fill="url(#grid86)"/>
+            <!-- Top pins -->
+            <g fill="url(#pinG86)">
+              <rect x="68" y="5" width="6" height="20" rx="1"/>
+              <rect x="82" y="5" width="6" height="20" rx="1"/>
+              <rect x="96" y="5" width="6" height="20" rx="1"/>
+              <rect x="110" y="5" width="6" height="20" rx="1"/>
+              <rect x="124" y="5" width="6" height="20" rx="1"/>
+              <rect x="138" y="5" width="6" height="20" rx="1"/>
+              <rect x="152" y="5" width="6" height="20" rx="1"/>
+              <rect x="166" y="5" width="6" height="20" rx="1"/>
+              <rect x="180" y="5" width="6" height="20" rx="1"/>
+              <rect x="194" y="5" width="6" height="20" rx="1"/>
+            </g>
+            <!-- Bottom pins -->
+            <g fill="url(#pinG86)">
+              <rect x="68" y="105" width="6" height="20" rx="1"/>
+              <rect x="82" y="105" width="6" height="20" rx="1"/>
+              <rect x="96" y="105" width="6" height="20" rx="1"/>
+              <rect x="110" y="105" width="6" height="20" rx="1"/>
+              <rect x="124" y="105" width="6" height="20" rx="1"/>
+              <rect x="138" y="105" width="6" height="20" rx="1"/>
+              <rect x="152" y="105" width="6" height="20" rx="1"/>
+              <rect x="166" y="105" width="6" height="20" rx="1"/>
+              <rect x="180" y="105" width="6" height="20" rx="1"/>
+              <rect x="194" y="105" width="6" height="20" rx="1"/>
+            </g>
+            <!-- Body -->
+            <rect x="55" y="22" width="170" height="86" rx="4" fill="url(#grey8086)" stroke="#888" stroke-width="1.5"/>
+            <!-- Notch left -->
+            <circle cx="55" cy="65" r="6" fill="#020c1f"/>
+            <!-- Inner die -->
+            <rect x="75" y="35" width="130" height="60" rx="3" fill="#1a1a2e" stroke="#00e5ff" stroke-width="0.8" opacity="0.9"/>
+            <!-- Circuit traces -->
+            <g stroke="#00e5ff" stroke-width="0.5" opacity="0.4" fill="none">
+              <line x1="85" y1="45" x2="195" y2="45"/><line x1="85" y1="55" x2="195" y2="55"/>
+              <line x1="85" y1="65" x2="195" y2="65"/><line x1="85" y1="75" x2="195" y2="75"/>
+              <line x1="85" y1="85" x2="195" y2="85"/>
+              <line x1="95" y1="38" x2="95" y2="92"/><line x1="115" y1="38" x2="115" y2="92"/>
+              <line x1="135" y1="38" x2="135" y2="92"/><line x1="155" y1="38" x2="155" y2="92"/>
+              <line x1="175" y1="38" x2="175" y2="92"/>
+            </g>
+            <!-- Chip label area -->
+            <rect x="100" y="48" width="80" height="34" rx="2" fill="rgba(0,229,255,0.08)" stroke="rgba(0,229,255,0.3)" stroke-width="0.8"/>
+            <text x="140" y="61" text-anchor="middle" font-family="Arial" font-size="7" fill="#e0e0e0" font-weight="bold">intel</text>
+            <text x="140" y="73" text-anchor="middle" font-family="Arial" font-size="10" fill="white" font-weight="bold">8086</text>
+            <!-- x86 badge -->
+            <rect x="60" y="95" width="30" height="10" rx="2" fill="rgba(0,100,200,0.6)"/>
+            <text x="75" y="103" text-anchor="middle" font-family="Arial" font-size="7" fill="white" font-weight="bold">x86</text>
+          </svg>
+        </div>
+        <div class="year-badge">1978</div>
+        <div class="chip-name">Intel <span>8086</span></div>
+        <div class="specs">
+          <div class="spec-item"><span class="spec-dot"></span>Arquitectura de 16 bits</div>
+          <div class="spec-item"><span class="spec-dot"></span>Base de la arquitectura x86</div>
+          <div class="spec-item"><span class="spec-dot"></span>Mayor capacidad de procesamiento</div>
+        </div>
+        <div class="impact-label">⚡ Impacto</div>
+        <div class="impact-text">Se convirtió en el estándar para muchas computadoras personales, estableciendo la arquitectura x86 que perdura hasta hoy.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1985 -->
+  <div class="event">
+    <div class="event-content">
+      <div class="card">
+        <div class="chip-img-wrap">
+          <!-- Intel 80386: large square PGA package, purple/dark -->
+          <svg viewBox="0 0 280 130" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+            <defs>
+              <linearGradient id="body386" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#3a0060"/>
+                <stop offset="40%" stop-color="#6a00b0"/>
+                <stop offset="100%" stop-color="#2a0040"/>
+              </linearGradient>
+            </defs>
+            <rect width="280" height="130" fill="#020c1f"/>
+            <pattern id="grid386" width="20" height="20" patternUnits="userSpaceOnUse">
+              <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(150,0,255,0.05)" stroke-width="0.5"/>
+            </pattern>
+            <rect width="280" height="130" fill="url(#grid386)"/>
+            <!-- PGA pin grid -->
+            <g fill="#a0a0a0" opacity="0.7">
+              <!-- Row of dots simulating PGA pins underneath -->
+              <circle cx="80" cy="20" r="2.5"/><circle cx="95" cy="20" r="2.5"/><circle cx="110" cy="20" r="2.5"/><circle cx="125" cy="20" r="2.5"/><circle cx="140" cy="20" r="2.5"/><circle cx="155" cy="20" r="2.5"/><circle cx="170" cy="20" r="2.5"/><circle cx="185" cy="20" r="2.5"/>
+              <circle cx="80" cy="110" r="2.5"/><circle cx="95" cy="110" r="2.5"/><circle cx="110" cy="110" r="2.5"/><circle cx="125" cy="110" r="2.5"/><circle cx="140" cy="110" r="2.5"/><circle cx="155" cy="110" r="2.5"/><circle cx="170" cy="110" r="2.5"/><circle cx="185" cy="110" r="2.5"/>
+              <circle cx="62" cy="35" r="2.5"/><circle cx="62" cy="50" r="2.5"/><circle cx="62" cy="65" r="2.5"/><circle cx="62" cy="80" r="2.5"/><circle cx="62" cy="95" r="2.5"/>
+              <circle cx="218" cy="35" r="2.5"/><circle cx="218" cy="50" r="2.5"/><circle cx="218" cy="65" r="2.5"/><circle cx="218" cy="80" r="2.5"/><circle cx="218" cy="95" r="2.5"/>
+            </g>
+            <!-- Main square body -->
+            <rect x="70" y="25" width="140" height="80" rx="4" fill="url(#body386)" stroke="#9932cc" stroke-width="1.5"/>
+            <!-- Notch corner -->
+            <rect x="70" y="25" width="12" height="12" rx="0" fill="#020c1f"/>
+            <circle cx="70" cy="25" r="6" fill="url(#body386)"/>
+            <!-- Die window -->
+            <rect x="90" y="38" width="100" height="54" rx="3" fill="#1a002a" stroke="#cc00ff" stroke-width="1" opacity="0.9"/>
+            <!-- Die traces -->
+            <g stroke="#cc66ff" stroke-width="0.5" opacity="0.5" fill="none">
+              <line x1="100" y1="48" x2="180" y2="48"/><line x1="100" y1="58" x2="180" y2="58"/>
+              <line x1="100" y1="68" x2="180" y2="68"/><line x1="100" y1="78" x2="180" y2="78"/>
+              <line x1="108" y1="40" x2="108" y2="90"/><line x1="124" y1="40" x2="124" y2="90"/>
+              <line x1="140" y1="40" x2="140" y2="90"/><line x1="156" y1="40" x2="156" y2="90"/>
+              <line x1="172" y1="40" x2="172" y2="90"/>
+            </g>
+            <!-- Center label -->
+            <rect x="108" y="50" width="64" height="30" rx="2" fill="rgba(153,50,204,0.2)" stroke="rgba(204,0,255,0.5)" stroke-width="0.8"/>
+            <text x="140" y="61" text-anchor="middle" font-family="Arial" font-size="6" fill="#e0b0ff" font-weight="bold">intel®</text>
+            <text x="140" y="73" text-anchor="middle" font-family="Arial" font-size="9" fill="white" font-weight="bold">80386</text>
+            <!-- 32bit badge -->
+            <rect x="73" y="88" width="38" height="10" rx="2" fill="rgba(153,50,204,0.5)"/>
+            <text x="92" y="96" text-anchor="middle" font-family="Arial" font-size="7" fill="white" font-weight="bold">32 bits</text>
+          </svg>
+        </div>
+        <div class="year-badge">1985</div>
+        <div class="chip-name">Intel <span>80386</span></div>
+        <div class="specs">
+          <div class="spec-item"><span class="spec-dot"></span>Arquitectura de 32 bits</div>
+          <div class="spec-item"><span class="spec-dot"></span>Soporte para multitarea</div>
+          <div class="spec-item"><span class="spec-dot"></span>Mejor gestión de memoria</div>
+        </div>
+        <div class="impact-label">⚡ Impacto</div>
+        <div class="impact-text">Permitió el desarrollo de sistemas operativos más avanzados como Windows, transformando la computación de escritorio.</div>
+      </div>
+    </div>
+    <div class="event-dot"></div>
+    <div class="event-connector"></div>
+    <div class="event-spacer"></div>
+  </div>
+
+  <!-- 2006 -->
+  <div class="event">
+    <div class="event-spacer"></div>
+    <div class="event-dot"></div>
+    <div class="event-connector"></div>
+    <div class="event-content">
+      <div class="card">
+        <div class="chip-img-wrap">
+          <!-- Intel Core Duo: modern LGA square, two cores visible, blue theme -->
+          <svg viewBox="0 0 280 130" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+            <defs>
+              <linearGradient id="bodyDuo" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#001a3a"/><stop offset="50%" stop-color="#003080"/><stop offset="100%" stop-color="#001040"/>
+              </linearGradient>
+              <linearGradient id="coreGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#0040b0"/><stop offset="100%" stop-color="#0070ff"/>
+              </linearGradient>
+            </defs>
+            <rect width="280" height="130" fill="#020c1f"/>
+            <pattern id="gridDuo" width="20" height="20" patternUnits="userSpaceOnUse">
+              <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(0,100,255,0.05)" stroke-width="0.5"/>
+            </pattern>
+            <rect width="280" height="130" fill="url(#gridDuo)"/>
+            <!-- LGA contact dots grid -->
+            <g fill="#808080" opacity="0.3">
+              <circle cx="72" cy="18" r="2"/><circle cx="86" cy="18" r="2"/><circle cx="100" cy="18" r="2"/><circle cx="114" cy="18" r="2"/><circle cx="128" cy="18" r="2"/><circle cx="142" cy="18" r="2"/><circle cx="156" cy="18" r="2"/><circle cx="170" cy="18" r="2"/><circle cx="184" cy="18" r="2"/>
+              <circle cx="72" cy="112" r="2"/><circle cx="86" cy="112" r="2"/><circle cx="100" cy="112" r="2"/><circle cx="114" cy="112" r="2"/><circle cx="128" cy="112" r="2"/><circle cx="142" cy="112" r="2"/><circle cx="156" cy="112" r="2"/><circle cx="170" cy="112" r="2"/><circle cx="184" cy="112" r="2"/>
+              <circle cx="62" cy="30" r="2"/><circle cx="62" cy="44" r="2"/><circle cx="62" cy="58" r="2"/><circle cx="62" cy="72" r="2"/><circle cx="62" cy="86" r="2"/><circle cx="62" cy="100" r="2"/>
+              <circle cx="218" cy="30" r="2"/><circle cx="218" cy="44" r="2"/><circle cx="218" cy="58" r="2"/><circle cx="218" cy="72" r="2"/><circle cx="218" cy="86" r="2"/><circle cx="218" cy="100" r="2"/>
+            </g>
+            <!-- Main body -->
+            <rect x="65" y="22" width="150" height="86" rx="3" fill="url(#bodyDuo)" stroke="rgba(0,120,255,0.6)" stroke-width="1.5"/>
+            <!-- Heat spreader IHS lines -->
+            <rect x="70" y="27" width="140" height="76" rx="2" fill="none" stroke="rgba(0,80,200,0.3)" stroke-width="0.8"/>
+            <!-- TWO CORES -->
+            <rect x="82" y="36" width="52" height="52" rx="3" fill="url(#coreGrad)" stroke="#0090ff" stroke-width="1"/>
+            <text x="108" y="57" text-anchor="middle" font-family="Arial" font-size="7" fill="white" opacity="0.9">CORE</text>
+            <text x="108" y="68" text-anchor="middle" font-family="Arial" font-size="9" fill="white" font-weight="bold">0</text>
+            <!-- Core internal grid -->
+            <g stroke="rgba(255,255,255,0.2)" stroke-width="0.5" fill="none">
+              <line x1="90" y1="40" x2="90" y2="84"/><line x1="100" y1="40" x2="100" y2="84"/>
+              <line x1="82" y1="50" x2="134" y2="50"/><line x1="82" y1="60" x2="134" y2="60"/>
+            </g>
+            <rect x="146" y="36" width="52" height="52" rx="3" fill="url(#coreGrad)" stroke="#0090ff" stroke-width="1"/>
+            <text x="172" y="57" text-anchor="middle" font-family="Arial" font-size="7" fill="white" opacity="0.9">CORE</text>
+            <text x="172" y="68" text-anchor="middle" font-family="Arial" font-size="9" fill="white" font-weight="bold">1</text>
+            <g stroke="rgba(255,255,255,0.2)" stroke-width="0.5" fill="none">
+              <line x1="154" y1="40" x2="154" y2="84"/><line x1="164" y1="40" x2="164" y2="84"/>
+              <line x1="146" y1="50" x2="198" y2="50"/><line x1="146" y1="60" x2="198" y2="60"/>
+            </g>
+            <!-- Bus line between cores -->
+            <line x1="134" y1="62" x2="146" y2="62" stroke="#00e5ff" stroke-width="1.5" stroke-dasharray="2,1"/>
+            <!-- Label -->
+            <text x="140" y="105" text-anchor="middle" font-family="Arial" font-size="7" fill="#80c0ff" font-weight="bold">intel® Core™ Duo</text>
+          </svg>
+        </div>
+        <div class="year-badge">2006</div>
+        <div class="chip-name">Intel <span>Core Duo</span></div>
+        <div class="specs">
+          <div class="spec-item"><span class="spec-dot"></span>Procesador multinúcleo</div>
+          <div class="spec-item"><span class="spec-dot"></span>Mayor eficiencia energética</div>
+          <div class="spec-item"><span class="spec-dot"></span>Mejor rendimiento en multitarea</div>
+        </div>
+        <div class="impact-label">⚡ Impacto</div>
+        <div class="impact-text">Mejoró el rendimiento de computadores personales y portátiles, abriendo la era de los procesadores de múltiples núcleos.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2020 -->
+  <div class="event">
+    <div class="event-content">
+      <div class="card">
+        <div class="chip-img-wrap">
+          <!-- Apple M1: black square SoC with Apple logo, unified architecture -->
+          <svg viewBox="0 0 280 130" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+            <defs>
+              <linearGradient id="bodyM1" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#1a1a1a"/>
+                <stop offset="50%" stop-color="#2d2d2d"/>
+                <stop offset="100%" stop-color="#0d0d0d"/>
+              </linearGradient>
+              <linearGradient id="cpuCore" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#1c3040"/><stop offset="100%" stop-color="#0a2030"/>
+              </linearGradient>
+              <linearGradient id="gpuCore" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#2a1530"/><stop offset="100%" stop-color="#150820"/>
+              </linearGradient>
+              <linearGradient id="ramCore" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#1a2800"/><stop offset="100%" stop-color="#0d1a00"/>
+              </linearGradient>
+              <filter id="glowM1">
+                <feGaussianBlur stdDeviation="2" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+            <rect width="280" height="130" fill="#020c1f"/>
+            <pattern id="gridM1" width="20" height="20" patternUnits="userSpaceOnUse">
+              <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="0.5"/>
+            </pattern>
+            <rect width="280" height="130" fill="url(#gridM1)"/>
+            <!-- Chip body -->
+            <rect x="60" y="15" width="160" height="100" rx="6" fill="url(#bodyM1)" stroke="#444" stroke-width="1.5"/>
+            <!-- Inner border detail -->
+            <rect x="65" y="20" width="150" height="90" rx="4" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="0.8"/>
+            <!-- CPU block -->
+            <rect x="72" y="27" width="62" height="38" rx="3" fill="url(#cpuCore)" stroke="rgba(0,180,255,0.5)" stroke-width="0.8"/>
+            <text x="103" y="41" text-anchor="middle" font-family="Arial" font-size="6" fill="#80d0ff" font-weight="bold">CPU</text>
+            <text x="103" y="52" text-anchor="middle" font-family="Arial" font-size="7" fill="#40a0d0" font-weight="bold">8-core</text>
+            <g stroke="rgba(0,180,255,0.25)" stroke-width="0.4" fill="none">
+              <line x1="80" y1="30" x2="80" y2="62"/><line x1="90" y1="30" x2="90" y2="62"/><line x1="100" y1="30" x2="100" y2="62"/><line x1="110" y1="30" x2="110" y2="62"/>
+              <line x1="72" y1="38" x2="134" y2="38"/><line x1="72" y1="48" x2="134" y2="48"/>
+            </g>
+            <!-- GPU block -->
+            <rect x="146" y="27" width="62" height="38" rx="3" fill="url(#gpuCore)" stroke="rgba(200,80,255,0.5)" stroke-width="0.8"/>
+            <text x="177" y="41" text-anchor="middle" font-family="Arial" font-size="6" fill="#d080ff" font-weight="bold">GPU</text>
+            <text x="177" y="52" text-anchor="middle" font-family="Arial" font-size="7" fill="#a050d0" font-weight="bold">8-core</text>
+            <g stroke="rgba(200,80,255,0.25)" stroke-width="0.4" fill="none">
+              <line x1="154" y1="30" x2="154" y2="62"/><line x1="164" y1="30" x2="164" y2="62"/><line x1="174" y1="30" x2="174" y2="62"/><line x1="184" y1="30" x2="184" y2="62"/>
+              <line x1="146" y1="38" x2="208" y2="38"/><line x1="146" y1="48" x2="208" y2="48"/>
+            </g>
+            <!-- RAM block -->
+            <rect x="72" y="73" width="136" height="28" rx="3" fill="url(#ramCore)" stroke="rgba(100,200,50,0.5)" stroke-width="0.8"/>
+            <text x="140" y="86" text-anchor="middle" font-family="Arial" font-size="6" fill="#a0e060" font-weight="bold">UNIFIED MEMORY (RAM)</text>
+            <text x="140" y="96" text-anchor="middle" font-family="Arial" font-size="5" fill="#70b040">16GB LPDDR4X</text>
+            <!-- Bus connections -->
+            <line x1="103" y1="65" x2="103" y2="73" stroke="#00e5ff" stroke-width="1" stroke-dasharray="2,1"/>
+            <line x1="177" y1="65" x2="177" y2="73" stroke="#cc66ff" stroke-width="1" stroke-dasharray="2,1"/>
+            <!-- Apple logo (stylized) -->
+            <text x="140" y="62" text-anchor="middle" font-family="Arial" font-size="13" fill="rgba(255,255,255,0.5)"></text>
+            <circle cx="140" cy="57" r="5" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="0.8"/>
+            <text x="140" y="61" text-anchor="middle" font-family="serif" font-size="8" fill="rgba(255,255,255,0.4)">M1</text>
+            <!-- Glow outline -->
+            <rect x="60" y="15" width="160" height="100" rx="6" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="2" filter="url(#glowM1)"/>
+          </svg>
+        </div>
+        <div class="year-badge">2020</div>
+        <div class="chip-name">Apple <span>M1</span></div>
+        <div class="specs">
+          <div class="spec-item"><span class="spec-dot"></span>Arquitectura ARM</div>
+          <div class="spec-item"><span class="spec-dot"></span>Alto rendimiento y bajo consumo</div>
+          <div class="spec-item"><span class="spec-dot"></span>Integración CPU, GPU y memoria</div>
+        </div>
+        <div class="impact-label">⚡ Impacto</div>
+        <div class="impact-text">Revolucionó el rendimiento y eficiencia de los computadores modernos pro, redefiniendo lo posible en chips de consumo.</div>
+      </div>
+    </div>
+    <div class="event-dot"></div>
+    <div class="event-connector"></div>
+    <div class="event-spacer"></div>
+  </div>
+
+</div>
+
+<div class="future-tag">
+  <p>▌▌ EL FUTURO CONTINÚA ▌▌</p>
+  <div class="pulse-dots">
+    <div class="pulse-dot"></div>
+    <div class="pulse-dot"></div>
+    <div class="pulse-dot"></div>
+  </div>
+</div>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.event').forEach((el, i) => {
+    el.style.transitionDelay = `${i * 0.08}s`;
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
